@@ -21,6 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: true
+          fetch-depth: 0 # Historical glossary-repair regressions verify pinned import commits.
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
