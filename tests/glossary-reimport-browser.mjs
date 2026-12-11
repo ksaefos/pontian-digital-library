@@ -55,14 +55,17 @@ try{
   await page.locator('#pdlPublish').click();await page.waitForFunction(()=>document.getElementById('pdlStatus').textContent.includes('δημοσιεύτηκαν επιτυχώς'));
   assert.equal(publications.length,count+1);
  }
- await upload('#fileLexImport','Glossary.txt','εκρεμίγαν (νέαρίζα): νεότερη επιμελημένη ερμηνεία');
+ const correctedBook='=== ΤΙΤΛΟΣ ===\nΕπιμελούμενο βιβλίο\n=== ΚΕΦΑΛΑΙΟ 1 ===\nΑφήγηση: εκρεμίγαν κι κ̆ι.\n\n=== ΓΛΩΣΣΑΡΙ ===\nεκρεμίγαν (νέαρίζα): νεότερη επιμελημένη ερμηνεία';
+ await upload('#fileLexImport','Corrected_book.txt',correctedBook);
  await page.waitForFunction(()=>state.entries.find(e=>e.id==='stable')?.definition==='νεότερη επιμελημένη ερμηνεία');
  let current=await read(),fresh=active(current)[0];assert.equal(active(current).length,1);
  assert.equal(fresh.id,'stable');assert.equal(fresh.etymology,'νέαρίζα');assert.deepEqual(fresh.mergedIds,['superseded']);
  assert.equal(fresh.glossaryHistory.length,2);assert.equal(fresh.privateNote,'keep');
+ assert.deepEqual(current.books,baseline.books,'Glossary-only repair from a complete book TXT must not create or alter books');
+ assert.ok(!current.entries.some(e=>e.term==='Αφήγηση'),'Narrative with a colon must not enter the glossary');
  assert.deepEqual(current.entries.find(e=>e.id==='pontic'),untouched);
  assert.ok((await page.locator('#lexImportReport').textContent()).includes('1 ενημερωμένα λήμματα'));
- const snapshot=JSON.stringify(current.entries);await upload('#fileLexImport','Glossary.txt','εκρεμίγαν (νέαρίζα): νεότερη επιμελημένη ερμηνεία');
+ const snapshot=JSON.stringify(current.entries);await upload('#fileLexImport','Corrected_book.txt',correctedBook);
  await page.waitForFunction(()=>document.getElementById('lexImportReport').textContent.includes('0 ενημερωμένα λήμματα'));
  assert.equal(JSON.stringify((await read()).entries),snapshot);
  await page.locator('aside button[data-view="publish"]').click();

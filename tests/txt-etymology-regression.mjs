@@ -36,8 +36,13 @@ for(const bad of ['λέξη (τουρκ. kök: σημασία','λέξη ): ση
 const narrative='Παράγραφος με πολυτονικά: τ͜σ, ὰ, ἅμα.\n\nΤο πρωτότυπο διατηρείται.';
 const structured=api.parseTxt('=== ΤΙΤΛΟΣ ===\nΒιβλίο\n=== ΚΕΦΑΛΑΙΟ 1 ===\n'+narrative+'\n=== ΓΛΩΣΣΑΡΙ ===\n'+samples[0][0]+'\n'+samples[4][0],'Book.txt');
 assert.equal(structured.book.chapters[0].text,narrative);assert.equal(structured.entries.length,2);assert.equal(structured.entries[1].etymology,samples[4][2]);
+const glossaryFromBook=api.parseGlossaryTxt('=== ΤΙΤΛΟΣ ===\nΒιβλίο\n=== ΚΕΦΑΛΑΙΟ 1 ===\n'+narrative+'\n=== ΓΛΩΣΣΑΡΙ ===\n'+samples[0][0]+'\n'+samples[4][0],'Book.txt');
+assert.deepEqual(plain(glossaryFromBook.entries),plain(structured.entries),'Glossary-only import of a full book TXT must exclude narrative colons');
+assert.equal(api.parseGlossaryTxt('=== ΚΕΦΑΛΑΙΟ 1 ===\nΜόνο αφήγηση: χωρίς ενότητα γλωσσαρίου.','Book.txt').entries.length,0,'A marked book without a detected glossary must not turn its prose into entries');
+assert.equal(api.parseGlossaryTxt('=== ΚΕΦΑΛΑΙΟ 1 ===\rΑφήγηση: παραμένει στο βιβλίο.\r=== ΓΛΩΣΣΑΡΙ ===\r'+samples[0][0],'Book.txt').entries.length,1,'Book and glossary import must agree on CR, CRLF and LF line numbering');
 const implicit=api.parseTxt(narrative+'\n\n'+samples.slice(0,8).map(s=>s[0]).join('\n'),'Book.txt');
 assert.equal(implicit.glossaryMode,'implicit');assert.equal(implicit.book.chapters[0].text,narrative);assert.equal(implicit.entries.length,8);
+assert.deepEqual(plain(api.parseGlossaryTxt(narrative+'\n\n'+samples.slice(0,8).map(s=>s[0]).join('\n'),'Book.txt').entries),plain(implicit.entries),'Implicit full-book glossary boundaries must also protect prose');
 // Reimport upgrades only the matched draft row and preserves its immutable ID,
 // citations, sources, private metadata, meanings and an existing etymology.
 const legacy={id:'stable',term:'ὰμα (τουρκ./αραβ. ama/ammā)',definition:'αλλά',category:'word',etymology:'άλλη τεκμηρίωση',sources:['Παλιά πηγή'],references:[{bookId:'b',chapterId:'c'}],privateNote:'keep'};
