@@ -59,7 +59,8 @@ try{
  const expected=input?683:7,etymologies=input?173:6;
  assert.equal(result.entries.length,expected);assert.ok(result.report.includes(etymologies+' ετυμολογίες σε ξεχωριστό πεδίο'));
  const legacy=result.entries.find(e=>e.id==='stable');assert.equal(legacy.term,'ακαΐρευτα');assert.equal(legacy.privateNote,'keep');
- assert.equal(legacy.definition,data.entries[0].definition);assert.deepEqual(legacy.references,data.entries[0].references);assert.ok(legacy.sources.includes('Δοκιμή §1'));assert.ok(legacy.sources.every(source=>!source.includes(filename.replace(/\.txt$/i,''))));assert.ok(legacy.etymology.includes('τουρκ. kayırmak'));assert.ok(legacy.etymology.includes('παλιότερη τεκμηρίωση'));
+ assert.equal(legacy.definition,data.entries[0].definition);assert.deepEqual(legacy.references,data.entries[0].references);assert.ok(legacy.sources.includes('Δοκιμή §1'));assert.ok(legacy.sources.every(source=>!source.includes(filename.replace(/\.txt$/i,''))));assert.equal(legacy.etymology,'τουρκ. kayırmak');
+ assert.ok(legacy.glossaryHistory.some(version=>version.etymology.includes('παλιότερη τεκμηρίωση')),'Earlier roots remain recoverable in backup history, outside the active etymology');
  assert.ok(result.entries.some(e=>e.term==='ὰμα'&&e.etymology==='τουρκ./αραβ. ama/ammā'));
  assert.ok(result.entries.some(e=>e.term==='μανουσ̌άκια'&&e.etymology==='αρμεν./περσ. մանուշակ (manušak)<manafšak'));
  assert.ok(result.entries.some(e=>e.term==='ας σα'&&!e.etymology&&e.definition.startsWith('( ασό σα (από τα)) — ')));
